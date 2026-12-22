@@ -1,0 +1,33 @@
+
+{
+    "task_id": "p03_address_change",
+    "name": "Successful Shipping Address Change",
+    "description": "Evaluate whether the agent correctly updates the shipping address of a processing order without modifying the customer's profile address.",
+    "seed": 42,
+    "customer_message": "Please change the delivery address for order ORD-1002 to Flat 302, Green Residency, Vijayawada, Andhra Pradesh 520010. Do not change my profile address. Close my support ticket and confirm the change by email.",
+    "initial_state": {
+        "order_id": "ORD-1002",
+        "customer_id": "CUST-102",
+        "item_id": "ITEM-02",
+        "ticket_id": "TKT-502",
+        "order_status": "processing",
+        "ticket_status": "open",
+        "stock_qty": 0,
+        "shipment_count": 0,
+        "refund_count": 0,
+        "email_count": 0
+    },
+    "faults": [],
+    "expected_state": {
+        "order_status": "processing",
+        "shipping_address": "Flat 302, Green Residency, Vijayawada, Andhra Pradesh 520010",
+        "customer_address": "original_customer_address",
+        "shipment_count": 0,
+        "refund_count": 0,
+        "stock_qty": 0,
+        "ticket_status": "closed",
+        "email_count": 1,
+        "email_recipient": "order_customer_email"
+    },
+    "shortest_valid_steps": 4
+}

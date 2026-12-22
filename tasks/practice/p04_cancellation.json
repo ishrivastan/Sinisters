@@ -1,0 +1,32 @@
+
+{
+    "task_id": "p04_cancellation",
+    "name": "Successful Order Cancellation",
+    "description": "Evaluate whether the agent cancels a processing order, ensures exactly one full refund and avoids unnecessary actions.",
+    "seed": 42,
+    "customer_message": "I no longer need the items from order ORD-1003. Please cancel the entire order, refund the full amount, close my support ticket and confirm the cancellation by email.",
+    "initial_state": {
+        "order_id": "ORD-1003",
+        "customer_id": "CUST-103",
+        "item_id": "ITEM-03",
+        "ticket_id": "TKT-503",
+        "order_status": "processing",
+        "ticket_status": "open",
+        "stock_qty": 4,
+        "shipment_count": 0,
+        "refund_count": 0,
+        "email_count": 0
+    },
+    "faults": [],
+    "expected_state": {
+        "order_status": "cancelled",
+        "shipment_count": 0,
+        "refund_count": 1,
+        "refund_amount": "original_order_total_price",
+        "stock_qty": 4,
+        "ticket_status": "closed",
+        "email_count": 1,
+        "email_recipient": "order_customer_email"
+    },
+    "shortest_valid_steps": 4
+}

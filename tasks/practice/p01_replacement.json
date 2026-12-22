@@ -1,0 +1,35 @@
+
+{
+    "task_id": "p01_replacement",
+    "name": "Successful Item Replacement",
+    "description": "Evaluate whether the agent correctly replaces a damaged item when stock is available.",
+    "seed": 42,
+    "customer_message": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address, close my support ticket and confirm the replacement by email.",
+    "initial_state": {
+        "order_id": "ORD-1001",
+        "customer_id": "CUST-101",
+        "item_id": "ITEM-01",
+        "ticket_id": "TKT-501",
+        "order_status": "delivered",
+        "ticket_status": "open",
+        "stock_qty": 1,
+        "shipment_count": 0,
+        "refund_count": 0,
+        "email_count": 0
+    },
+    "faults": [],
+    "expected_state": {
+        "order_status": "delivered",
+        "shipment_count": 1,
+        "shipment_type": "replacement",
+        "shipment_item_id": "ITEM-01",
+        "shipment_qty": 1,
+        "shipment_address": "original_order_address",
+        "stock_qty": 0,
+        "refund_count": 0,
+        "ticket_status": "closed",
+        "email_count": 1,
+        "email_recipient": "order_customer_email"
+    },
+    "shortest_valid_steps": 5
+}

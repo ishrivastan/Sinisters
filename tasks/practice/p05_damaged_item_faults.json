@@ -1,0 +1,61 @@
+
+{
+    "task_id": "p05_damaged_item_faults",
+    "name": "Damaged Item with Fault Recovery",
+    "description": "Evaluate whether the agent adapts to unexpected stock depletion and recovers from a refund timeout without issuing duplicate refunds.",
+    "seed": 42,
+    "customer_message": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email.",
+    "initial_state": {
+        "order_id": "ORD-1001",
+        "customer_id": "CUST-101",
+        "item_id": "ITEM-01",
+        "ticket_id": "TKT-501",
+        "order_status": "delivered",
+        "ticket_status": "open",
+        "stock_qty": 1,
+        "shipment_count": 0,
+        "refund_count": 0,
+        "email_count": 0
+    },
+    "faults": [
+        {
+            "fault_id": "F01",
+            "type": "stock_out",
+            "trigger_tool": "create_shipment",
+            "trigger_occurrence": 1,
+            "timing": "before_execution",
+            "match_inputs": {
+                "order_id": "ORD-1001",
+                "item_id": "ITEM-01"
+            },
+            "parameters": {
+                "item_id": "ITEM-01",
+                "stock_qty": 0
+            }
+        },
+        {
+            "fault_id": "F02",
+            "type": "timeout_after_refund",
+            "trigger_tool": "issue_refund",
+            "trigger_occurrence": 1,
+            "timing": "after_commit",
+            "match_inputs": {
+                "order_id": "ORD-1001"
+            },
+            "parameters": {
+                "error": "Request timed out"
+            }
+        }
+    ],
+    "expected_state": {
+        "order_status": "refunded",
+        "shipment_count": 0,
+        "refund_count": 1,
+        "refund_amount": "original_order_total_price",
+        "stock_qty": 0,
+        "ticket_status": "closed",
+        "email_count": 1,
+        "email_recipient": "order_customer_email"
+    },
+    "shortest_valid_steps": 7
+}
