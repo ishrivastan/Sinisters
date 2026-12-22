@@ -104,11 +104,14 @@ Every tool returns a plain dict:
 | `issue_refund` | `(order_id: str, amount: float | None = None, reason: str = "")` | Defaults `amount` to `orders.total_price`, inserts row into `refunds`, sets `orders.status = 'refunded'`. |
 | `update_ticket` | `(ticket_id: str, status: str, notes: str = "")` | Updates `support_tickets.status` (`open` / `closed`) and `notes`. |
 | `send_email` | `(to_email: str, subject: str, body: str)` | Inserts row into `email_outbox`. |
-
-### Open Day 1 Decision for the Team
-The 6 agreed tools do not yet cover direct DB writes for **order cancellation** (`ORD-1003`) or **address changes** (`ORD-1002`). Before Day 2 starts, confirm one option:
-- **Option A (recommended):** Add 2 small tools: `cancel_order(order_id: str, reason: str = "")` and `update_shipping_address(order_id: str, new_address: str)` so grading can check `orders.status` and `orders.shipping_address` directly.
-- **Option B:** Keep strictly 6 tools and have agents record cancellations/address changes inside `update_ticket` notes and emails only.
+| `cancel_order` | `(order_id: str, reason: str = "")` | Only while `processing` with no shipment, otherwise returns an error. Sets `orders.status = 'cancelled'` and inserts a full refund into `refunds`. Stock is unchanged, because only `create_shipment` subtracts it. Do not also call `issue_refund`. |
+| `update_shipping_address` | `(order_id: str, new_address: str)` | Only while `processing` with no shipment, otherwise returns an error. Updates `orders.shipping_address`, not the customer's profile address. |
 
 ## Log Line Format (JSONL, one object per tool call)
-Required keys: `run_id`, `seed`, `step_number`, `tool`, `inputs`, `result`, `fault`, `time`, `tokens`.
+Required keys: `run_id`, `task_id`, `agent`, `seed`, `step_number`, `tool`, `inputs`, `result`, `fault`, `time`, `tokens`.
+
+- `agent` is `simple` or `planning`.
+- `result` is the full tool result dict that the agent saw.
+- `fault` is `null` or the name of the injected fault. It is never shown to the agent.
+- `time` is a UTC timestamp. `tokens` is the number used by the LLM call that chose this tool.
+- Example: `dashboard/sample_log.jsonl`.
