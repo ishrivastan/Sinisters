@@ -3,7 +3,7 @@ from __future__ import annotations
 import sqlite3
 
 from store.db import get_connection, reset_db
-
+from store.order_tools import cancel_order, update_shipping_address
 
 def _ok(data: dict) -> dict:
     return {"success": True, "data": data, "error": None}
@@ -256,6 +256,8 @@ TOOLS = {
     "issue_refund": issue_refund,
     "update_ticket": update_ticket,
     "send_email": send_email,
+    "cancel_order": cancel_order,
+    "update_shipping_address": update_shipping_address,
 }
 
 

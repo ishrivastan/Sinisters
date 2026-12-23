@@ -1,8 +1,10 @@
+import argparse
+import json
 import random
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path("store/store.db")
+DB_PATH = Path(__file__).resolve().parent / "store.db"
 
 SCHEMA_SQL = """
 DROP TABLE IF EXISTS email_outbox;
@@ -80,6 +82,7 @@ CREATE TABLE email_outbox (
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
+    db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -87,14 +90,30 @@ def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
     return conn
 
 
-def reset_db(seed: int = 42, db_path: Path = DB_PATH) -> None:
-    """Drop all tables, recreate schema, and insert seeded sample data."""
+def _build_seed_data(seed: int, stock_overrides: dict[str, int] | None = None):
     rng = random.Random(seed)
-    conn = get_connection(db_path)
-    cur = conn.cursor()
 
-    cur.executescript(SCHEMA_SQL)
-    cur.execute("PRAGMA foreign_keys = ON;")
+    # Keep RNG call order fixed so seed=42 always matches p01-p05 initial_state.
+    inventory = [
+        ("ITEM-01", "Wireless Headphones", rng.randint(1, 4), 2500.0),
+        ("ITEM-02", "Mechanical Keyboard", rng.randint(0, 3), 4000.0),
+        ("ITEM-03", "USB-C Hub", rng.randint(2, 6), 1200.0),
+        ("ITEM-04", "Laptop Stand", rng.randint(1, 5), 1800.0),
+    ]
+
+    if stock_overrides:
+        valid_ids = {row[0] for row in inventory}
+        for item_id, qty in stock_overrides.items():
+            if item_id not in valid_ids:
+                raise ValueError(f"Unknown item_id in stock_overrides: {item_id}")
+            if isinstance(qty, bool) or not isinstance(qty, int) or qty < 0:
+                raise ValueError(
+                    f"stock_overrides[{item_id!r}] must be a non-negative integer, got {qty!r}"
+                )
+        inventory = [
+            (item_id, name, stock_overrides.get(item_id, stock_qty), price)
+            for item_id, name, stock_qty, price in inventory
+        ]
 
     customers = [
         ("CUST-101", "Aarav Sharma", "aarav@example.com", "12 MG Road, Indore, MP"),
@@ -102,21 +121,6 @@ def reset_db(seed: int = 42, db_path: Path = DB_PATH) -> None:
         ("CUST-103", "Rohan Gupta", "rohan@example.com", "88 Vijay Nagar, Indore, MP"),
         ("CUST-104", "Neha Joshi", "neha@example.com", "19 MP Nagar, Bhopal, MP"),
     ]
-    cur.executemany(
-        "INSERT INTO customers (customer_id, name, email, address) VALUES (?, ?, ?, ?)",
-        customers,
-    )
-
-    inventory = [
-        ("ITEM-01", "Wireless Headphones", rng.randint(1, 4), 2500.0),
-        ("ITEM-02", "Mechanical Keyboard", rng.randint(0, 3), 4000.0),
-        ("ITEM-03", "USB-C Hub", rng.randint(2, 6), 1200.0),
-        ("ITEM-04", "Laptop Stand", rng.randint(1, 5), 1800.0),
-    ]
-    cur.executemany(
-        "INSERT INTO inventory (item_id, name, stock_qty, price) VALUES (?, ?, ?, ?)",
-        inventory,
-    )
 
     orders = [
         ("ORD-1001", "CUST-101", "ITEM-01", 1, 2500.0, "delivered", "12 MG Road, Indore, MP"),
@@ -125,12 +129,6 @@ def reset_db(seed: int = 42, db_path: Path = DB_PATH) -> None:
         ("ORD-1004", "CUST-104", "ITEM-04", 1, 1800.0, "delivered", "19 MP Nagar, Bhopal, MP"),
         ("ORD-1005", "CUST-101", "ITEM-03", 1, 1200.0, "delivered", "12 MG Road, Indore, MP"),
     ]
-    cur.executemany(
-        """INSERT INTO orders
-           (order_id, customer_id, item_id, qty, total_price, status, shipping_address)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        orders,
-    )
 
     tickets = [
         ("TKT-501", "ORD-1001", "Damaged item received", "open", "Customer wants a replacement, or a refund if out of stock."),
@@ -138,15 +136,117 @@ def reset_db(seed: int = 42, db_path: Path = DB_PATH) -> None:
         ("TKT-503", "ORD-1003", "Cancel order request", "open", ""),
         ("TKT-504", "ORD-1004", "Refund request", "open", ""),
     ]
-    cur.executemany(
-        "INSERT INTO support_tickets (ticket_id, order_id, issue, status, notes) VALUES (?, ?, ?, ?, ?)",
-        tickets,
-    )
 
-    conn.commit()
-    conn.close()
+    return customers, inventory, orders, tickets
+
+
+def get_db_snapshot(
+    db_path: Path = DB_PATH, include_timestamps: bool = False
+) -> dict:
+    """Return all tables in deterministic primary-key order for scoring/replays."""
+    conn = get_connection(db_path)
+    try:
+        table_orders = {
+            "customers": "customer_id",
+            "inventory": "item_id",
+            "orders": "order_id",
+            "support_tickets": "ticket_id",
+            "shipments": "shipment_id",
+            "refunds": "refund_id",
+            "email_outbox": "email_id",
+        }
+        timestamp_cols = {"created_at", "sent_at"}
+        snapshot = {}
+        for table, pk in table_orders.items():
+            rows = conn.execute(f"SELECT * FROM {table} ORDER BY {pk}").fetchall()
+            if include_timestamps:
+                snapshot[table] = [dict(r) for r in rows]
+            else:
+                snapshot[table] = [
+                    {k: v for k, v in dict(r).items() if k not in timestamp_cols}
+                    for r in rows
+                ]
+        return snapshot
+    finally:
+        conn.close()
+
+
+def reset_db(
+    seed: int = 42,
+    db_path: Path = DB_PATH,
+    stock_overrides: dict[str, int] | None = None,
+) -> dict:
+    """Drop all tables, recreate schema, insert seeded sample data, and return snapshot."""
+    # Validate overrides before wiping an existing database.
+    customers, inventory, orders, tickets = _build_seed_data(seed, stock_overrides)
+
+    conn = get_connection(db_path)
+    try:
+        conn.executescript(SCHEMA_SQL)
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        conn.executemany(
+            "INSERT INTO customers (customer_id, name, email, address) VALUES (?, ?, ?, ?)",
+            customers,
+        )
+        conn.executemany(
+            "INSERT INTO inventory (item_id, name, stock_qty, price) VALUES (?, ?, ?, ?)",
+            inventory,
+        )
+        conn.executemany(
+            """INSERT INTO orders
+               (order_id, customer_id, item_id, qty, total_price, status, shipping_address)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            orders,
+        )
+        conn.executemany(
+            "INSERT INTO support_tickets (ticket_id, order_id, issue, status, notes) VALUES (?, ?, ?, ?, ?)",
+            tickets,
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return get_db_snapshot(db_path)
+
+
+def _parse_stock_arg(raw: str) -> tuple[str, int]:
+    if "=" not in raw:
+        raise argparse.ArgumentTypeError("Use ITEM_ID=QTY format, e.g. ITEM-01=0")
+    item_id, qty_str = raw.split("=", 1)
+    item_id = item_id.strip()
+    try:
+        qty = int(qty_str.strip())
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"Invalid integer quantity in {raw!r}") from exc
+    if qty < 0:
+        raise argparse.ArgumentTypeError(f"Quantity must be >= 0 in {raw!r}")
+    return item_id, qty
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Reset and seed the PS04 SQLite store DB.")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42)")
+    parser.add_argument(
+        "--stock",
+        action="append",
+        type=_parse_stock_arg,
+        default=[],
+        help="Override stock, e.g. --stock ITEM-01=0 (repeatable)",
+    )
+    parser.add_argument(
+        "--dump",
+        action="store_true",
+        help="Print the reset database snapshot as JSON",
+    )
+    args = parser.parse_args()
+
+    overrides = dict(args.stock) if args.stock else None
+    snapshot = reset_db(seed=args.seed, stock_overrides=overrides)
+    print(f"Database reset and seeded at {DB_PATH} (seed={args.seed})")
+    if args.dump:
+        print(json.dumps(snapshot, indent=2))
 
 
 if __name__ == "__main__":
-    reset_db(seed=42)
-    print(f"Database reset and seeded at {DB_PATH}")
+    main()
