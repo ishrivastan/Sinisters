@@ -228,3 +228,5 @@ __marimo__/
 *.sqlite3
 logs/*.jsonl
 .DS_Store
+# Private held-out evaluation tasks
+tasks/held_out/
