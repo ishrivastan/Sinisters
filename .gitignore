@@ -230,3 +230,7 @@ logs/*.jsonl
 .DS_Store
 # Private held-out evaluation tasks
 tasks/held_out/
+# Generated evaluation results
+logs/*.summary.json
+logs/results.json
+logs/results.tmp

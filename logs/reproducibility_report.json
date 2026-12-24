@@ -1,0 +1,22 @@
+{
+  "seed": 42,
+  "difficulty": "normal",
+  "stock_overrides": {},
+  "trials": 3,
+  "fault_sequence": [
+    null,
+    null,
+    "stock_out",
+    "timeout_after_refund",
+    null,
+    null,
+    null
+  ],
+  "initial_hash": "92965882ca9e1e7116b18fda2909556cec06b0ae1f2b0c41d5d280e648e0197c",
+  "final_hash": "c0870c718921934b0e0007b1171b11fcc13049b1062b728da330b1b439992b77",
+  "world_reproducible": true,
+  "fault_reproducible": true,
+  "trace_reproducible": true,
+  "final_state_reproducible": true,
+  "all_match": true
+}
