@@ -256,6 +256,17 @@ def run_agent(brain, task, agent="simple", log_dir=LOG_DIR):
     history = [{"role": "customer", "text": task["customer_message"]}]
     steps = 0
     tokens = 0
+    # Messages the customer sends later, e.g. when they change their mind.
+    # The brain is not told that one is coming.
+    waiting = list(task.get("follow_ups", []))
+    messages = [{"after_step": 0, "text": task["customer_message"]}]
+
+    def customer_speaks():
+        """Add the customer's next waiting message to the conversation."""
+        text = waiting.pop(0)["message"]
+        history.append({"role": "customer", "text": text})
+        messages.append({"after_step": steps, "text": text})
+        print(f"  customer: {text}")
 
     def ended(reason, final=None, error=None):
         summary = {
@@ -267,9 +278,11 @@ def run_agent(brain, task, agent="simple", log_dir=LOG_DIR):
             "tool_calls": steps,
             "total_tokens": tokens,  # includes the final answer's tokens
             "error": error,
+            "final": final,
+            "customer_messages": messages,  # for the timeline
         }
         save_summary(summary, log_dir)
-        return {**summary, "final": final}
+        return summary
 
     while True:
         # 1. Ask the brain what to do next.
@@ -281,7 +294,12 @@ def run_agent(brain, task, agent="simple", log_dir=LOG_DIR):
 
         # 2. No tool call means this is the final answer.
         if not answer["calls"]:
-            return ended("final_answer", final=answer["text"])
+            if not waiting:
+                return ended("final_answer", final=answer["text"])
+            # The agent finished early, so the customer replies to its answer.
+            history.append({"role": "model", "reply": answer["reply"]})
+            customer_speaks()
+            continue
         history.append({"role": "model", "reply": answer["reply"]})
 
         # 3. Run and log each tool. Gemini may ask for several at once.
@@ -311,6 +329,10 @@ def run_agent(brain, task, agent="simple", log_dir=LOG_DIR):
 
         # 4. Save the results, so the brain sees them next time.
         history.append({"role": "tools", "results": results})
+
+        # 5. Has the customer got something new to say by now?
+        while waiting and steps >= waiting[0]["after_tool_calls"]:
+            customer_speaks()
 
 
 def main():

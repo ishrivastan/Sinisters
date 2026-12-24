@@ -154,8 +154,11 @@ def estimate_calls(jobs):
     likely = most = 0
     for task, agent, _ in jobs:
         plan = 1 if agent == "planning" else 0
-        likely += task["shortest_valid_steps"] + 1 + plan  # + 1 final answer
-        most += MAX_TOOL_CALLS + plan
+        # Each later customer message means one more plan, and at most one
+        # more early answer.
+        later = len(task.get("follow_ups", []))
+        likely += task["shortest_valid_steps"] + 1 + plan * (1 + later)
+        most += MAX_TOOL_CALLS + later + plan * (1 + later)
     return likely, most
 
 
