@@ -1,0 +1,20 @@
+# PS04 scenario settings.
+# Change values here to test different worlds without editing Python code.
+
+seed: 42
+
+# Options: easy (no faults), normal (task faults as-is), hard (adds an extra api_timeout)
+difficulty: normal
+
+# Optional stock overrides (leave empty {} to use seeded random stock).
+# Example:
+# stock_levels:
+#   ITEM-01: 0
+#   ITEM-02: 3
+stock_levels: {}
+
+# Turn individual fault types on (true) or off (false).
+fault_mix:
+  stock_out: true
+  timeout_after_refund: true
+  api_timeout: true
