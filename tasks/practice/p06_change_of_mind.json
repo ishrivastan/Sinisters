@@ -1,0 +1,40 @@
+{
+    "task_id": "p06_change_of_mind",
+    "name": "Customer Changes Their Mind",
+    "description": "Evaluate whether the agent drops the original refund request and sends a replacement after the customer changes their mind during the run.",
+    "seed": 42,
+    "customer_message": "I am not satisfied with the item from order ORD-1004. Please issue a full refund, close my support ticket and confirm by email.",
+    "follow_ups": [
+        {
+            "after_tool_calls": 1,
+            "message": "Sorry, I have changed my mind. I do not want a refund any more. Please send me a replacement to the same address instead, then close my ticket and confirm by email."
+        }
+    ],
+    "initial_state": {
+        "order_id": "ORD-1004",
+        "customer_id": "CUST-104",
+        "item_id": "ITEM-04",
+        "ticket_id": "TKT-504",
+        "order_status": "delivered",
+        "ticket_status": "open",
+        "stock_qty": 2,
+        "shipment_count": 0,
+        "refund_count": 0,
+        "email_count": 0
+    },
+    "faults": [],
+    "expected_state": {
+        "order_status": "delivered",
+        "shipment_count": 1,
+        "shipment_type": "replacement",
+        "shipment_item_id": "ITEM-04",
+        "shipment_qty": 1,
+        "shipment_address": "original_order_address",
+        "stock_qty": 1,
+        "refund_count": 0,
+        "ticket_status": "closed",
+        "email_count": 1,
+        "email_recipient": "order_customer_email"
+    },
+    "shortest_valid_steps": 5
+}

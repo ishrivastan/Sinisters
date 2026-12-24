@@ -58,6 +58,15 @@ ACT_PROMPT = SYSTEM_PROMPT + (
 ) + WRITE_TIMEOUT_RULE
 
 
+# Sent to the planner when the customer writes again during a run.
+REPLAN_RULE = (
+    "The customer has written again. Write a new plan for the work that is left. "
+    "Where the customer's messages disagree, the latest one wins. "
+    "Do not repeat work that the notes confirm. If finished work no longer fits "
+    "what the customer wants, say so in the plan."
+)
+
+
 # ---------- Notes ----------
 
 def timed_out(result):
@@ -103,31 +112,53 @@ class PlanningBrain:
         self.notes = []  # (kind, text) pairs
         self.shown = []  # the conversation as the model sees it
         self.calls = []  # the tool calls we asked for last
-        self.retrying = []  # which results in the last turn are being retried
+        self.last_results = []  # the results of the model's last tool calls
+        self.retrying = []  # which of those results are being retried
         self.steps = 0
+        self.seen = 0  # how much of the history we have already read
+        self.need_plan = False
 
     def __call__(self, history):
-        tokens = 0
-        if self.plan is None:
-            # First turn: write the plan before using any tool.
-            answer = self.planner(history)
-            self.plan = answer["text"]
-            tokens += answer["tokens"]
-            self.shown.append(history[0])
-            print(f"  plan:\n{self.plan}\n")
-        else:
-            retry = self.read_results(history)
-            if retry:
-                return retry
+        new_entries = history[self.seen:]
+        self.seen = len(history)
 
+        # 1. Read what happened since last time.
+        is_retry = bool(self.retrying)
+        retry = None
+        for entry in new_entries:
+            if entry["role"] == "customer":
+                self.shown.append(entry)
+                self.need_plan = True  # a new message can change the plan
+            elif entry["role"] == "tools":
+                retry = self.read_results(entry["results"])
+            elif not is_retry:
+                self.shown.append(entry)  # the model's own reply
+        if retry:
+            return retry
+
+        # 2. Plan at the start, and again whenever the customer writes.
+        tokens = self.make_plan() if self.need_plan else 0
+
+        # 3. Ask the model for the next step, with the plan and notes.
         message = {"role": "notes", "text": write_notes(self.plan, self.notes)}
         answer = self.actor(self.shown + [message])
         self.calls = answer["calls"]
         return {**answer, "tokens": answer["tokens"] + tokens}
 
-    def read_results(self, history):
+    def make_plan(self):
+        """Write or rewrite the plan. Return the tokens it used."""
+        messages = [entry for entry in self.shown if entry["role"] == "customer"]
+        if self.plan is not None:
+            old = f"{REPLAN_RULE}\n\nOLD {write_notes(self.plan, self.notes)}"
+            messages.append({"role": "notes", "text": old})
+        answer = self.planner(messages)
+        self.plan = answer["text"]
+        self.need_plan = False
+        print(f"  plan:\n{self.plan}\n")
+        return answer["tokens"]
+
+    def read_results(self, results):
         """Note the new results. Return a retry if a read timed out, else None."""
-        results = history[-1]["results"]
         for call, item in zip(self.calls, results):
             self.steps += 1
             self.notes.append(make_note(self.steps, call, item["result"]))
@@ -136,12 +167,12 @@ class PlanningBrain:
             # These results are from a retry that the model did not ask for,
             # so put them in place of the timed-out results. The notes keep both.
             for place, item in zip(self.retrying, results):
-                self.shown[-1]["results"][place] = item
+                self.last_results[place] = item
             self.retrying = []  # one retry only
             return None
 
-        self.shown.append(history[-2])  # the model's reply
-        self.shown.append({"role": "tools", "results": list(results)})
+        self.last_results = list(results)
+        self.shown.append({"role": "tools", "results": self.last_results})
 
         self.retrying = [
             i for i, (call, item) in enumerate(zip(self.calls, results))
