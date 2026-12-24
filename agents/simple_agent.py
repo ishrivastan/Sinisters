@@ -20,9 +20,10 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
 
-from agents.run_logger import log_step
+from agents.run_logger import LOG_DIR, log_step, save_summary
 from agents.tool_specs import TOOL_SPECS
 from store.db import reset_db
+from store.faults import FaultRunner
 from store.order_tools import cancel_order, update_shipping_address
 from store.tools import TOOLS as CORE_TOOLS
 
@@ -56,30 +57,49 @@ def _error(message):
     return {"success": False, "data": None, "error": message}
 
 
-def run_tool(name, inputs):
-    """Run one tool. Always returns a result dict, even when something fails."""
+def check_call(name, inputs):
+    """Return an error message if the tool call is not valid, otherwise None."""
     # 1. Is this a real tool?
     if not isinstance(name, str) or name not in ALL_TOOLS:
-        return _error(f"Unknown tool '{name}'. Choose from: {', '.join(ALL_TOOLS)}")
+        return f"Unknown tool '{name}'. Choose from: {', '.join(ALL_TOOLS)}"
 
     # 2. Are the inputs right?
     if not isinstance(inputs, dict):
-        return _error("inputs must be a dict")
+        return "inputs must be a dict"
 
     allowed = PARAMETERS[name]["properties"]
     required = PARAMETERS[name]["required"]
     missing = [key for key in required if key not in inputs]
     unexpected = [key for key in inputs if key not in allowed]
     if missing:
-        return _error(f"{name} is missing inputs: {missing}")
+        return f"{name} is missing inputs: {missing}"
     if unexpected:
-        return _error(f"{name} does not accept inputs: {unexpected}")
+        return f"{name} does not accept inputs: {unexpected}"
 
-    # 3. Run it, and catch any crash inside the tool.
+    return None
+
+
+def run_tool(name, inputs, runner):
+    """Run one tool through the FaultRunner. Never crashes.
+
+    Returns (result, fault). The model may see `result`.
+    `fault` is only for the log, so never send it to the model.
+    """
+    # An invalid call never reaches the store, so it cannot trigger a fault.
+    problem = check_call(name, inputs)
+    if problem:
+        return _error(problem), None
+
     try:
-        return ALL_TOOLS[name](**inputs)
+        result, fault = runner.call(name, inputs, ALL_TOOLS[name])
     except Exception as exc:
-        return _error(f"{name} failed: {type(exc).__name__}: {exc}")
+        return _error(f"{name} failed: {type(exc).__name__}: {exc}"), None
+
+    # If a fault is set up wrongly, FaultRunner names it in the error text.
+    # Hide that text from the model.
+    if fault and "fault" in str(result["error"]).lower():
+        return _error(f"{name} failed: internal error"), fault
+    return result, fault
 
 
 # ---------- Gemini ----------
@@ -97,7 +117,7 @@ def make_client():
     return genai.Client(api_key=api_key, http_options=options)
 
 
-def ask_gemini(client, contents):
+def ask_gemini(client, contents, system_prompt=SYSTEM_PROMPT, use_tools=True):
     """Send the conversation and tool list. If Gemini is busy, wait and retry."""
     tools = types.Tool(
         function_declarations=[
@@ -110,7 +130,7 @@ def ask_gemini(client, contents):
         ]
     )
     config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT, tools=[tools]
+        system_instruction=system_prompt, tools=[tools] if use_tools else None
     )
 
     for wait in (*RETRY_WAITS, None):  # None means this is the last try
@@ -130,14 +150,17 @@ def ask_gemini(client, contents):
             time.sleep(wait)
 
 
-def make_gemini_brain(client):
-    """Return a brain that asks the real Gemini what to do next."""
+def make_gemini_brain(client, system_prompt=SYSTEM_PROMPT, use_tools=True):
+    """Return a brain that asks the real Gemini what to do next.
+
+    The planning agent uses the last two inputs. The simple agent uses the defaults.
+    """
 
     def gemini_brain(history):
         # Gemini remembers nothing, so send the whole conversation each time.
         contents = []
         for entry in history:
-            if entry["role"] == "customer":
+            if entry["role"] in ("customer", "notes"):  # only planning sends notes
                 contents.append(types.UserContent(entry["text"]))
             elif entry["role"] == "model":
                 contents.append(entry["reply"])  # Gemini's own reply, unchanged
@@ -152,7 +175,7 @@ def make_gemini_brain(client):
                 ]
                 contents.append(types.Content(role="user", parts=parts))
 
-        response = ask_gemini(client, contents)
+        response = ask_gemini(client, contents, system_prompt, use_tools)
         calls = [
             {"id": call.id, "tool": call.name, "inputs": call.args or {}}
             for call in response.function_calls or []
@@ -193,12 +216,19 @@ def _fake_answer(tool=None, inputs=None, text=None):
     return {"calls": calls, "text": text, "tokens": 0, "reply": None}
 
 
-def fake_brain(history):
-    """Follow FAKE_PLAN one tool at a time, then give a final answer."""
-    turns_done = sum(entry["role"] == "model" for entry in history)
-    if turns_done < len(FAKE_PLAN):
-        return _fake_answer(*FAKE_PLAN[turns_done])
-    return _fake_answer(text="Your order is cancelled and refunded.")
+def make_fake_brain(plan, final_text):
+    """Return a brain that follows `plan` one tool at a time, then answers."""
+
+    def brain(history):
+        turns_done = sum(entry["role"] == "model" for entry in history)
+        if turns_done < len(plan):
+            return _fake_answer(*plan[turns_done])
+        return _fake_answer(text=final_text)
+
+    return brain
+
+
+fake_brain = make_fake_brain(FAKE_PLAN, "Your order is cancelled and refunded.")
 
 
 def stuck_brain(history):
@@ -208,8 +238,8 @@ def stuck_brain(history):
 
 # ---------- The run loop ----------
 
-def run_agent(brain, task):
-    """Run one task and return how it ended.
+def run_agent(brain, task, agent="simple", log_dir=LOG_DIR):
+    """Run one task, save its log and summary, and return how it ended.
 
     A brain is any function that takes the history and returns
     {"calls": [...], "text": ..., "tokens": ..., "reply": ...}.
@@ -219,6 +249,8 @@ def run_agent(brain, task):
     now = datetime.now().strftime("%Y%m%d-%H%M%S")
     run_id = f"{task['task_id']}-{now}-{uuid4().hex[:6]}"
     reset_db(seed=task["seed"])
+    # A new runner every time, because it counts calls to know when to break.
+    runner = FaultRunner(task["faults"])
 
     # The brain sees only the customer's message, never the expected answer.
     history = [{"role": "customer", "text": task["customer_message"]}]
@@ -226,14 +258,18 @@ def run_agent(brain, task):
     tokens = 0
 
     def ended(reason, final=None, error=None):
-        return {
+        summary = {
             "run_id": run_id,
-            "stopped": reason,
+            "task_id": task["task_id"],
+            "agent": agent,
+            "seed": task["seed"],
+            "stop_reason": reason,
             "tool_calls": steps,
-            "tokens": tokens,
-            "final": final,
+            "total_tokens": tokens,  # includes the final answer's tokens
             "error": error,
         }
+        save_summary(summary, log_dir)
+        return {**summary, "final": final}
 
     while True:
         # 1. Ask the brain what to do next.
@@ -252,20 +288,23 @@ def run_agent(brain, task):
         results = []
         for i, call in enumerate(answer["calls"]):
             steps += 1
-            result = run_tool(call["tool"], call["inputs"])
+            result, fault = run_tool(call["tool"], call["inputs"], runner)
             log_step(
                 run_id=run_id,
                 task_id=task["task_id"],
-                agent="simple",
+                agent=agent,
                 seed=task["seed"],
                 step_number=steps,
                 tool=call["tool"],
                 inputs=call["inputs"],
                 result=result,
+                fault=fault,  # goes to the log only
                 # Count one Gemini reply once, even if it asked for several tools.
                 tokens=answer["tokens"] if i == 0 else 0,
+                log_dir=log_dir,
             )
             print(f"  step {steps}: {call['tool']} -> success={result['success']}")
+            # The model gets only the result, never the fault.
             results.append({"id": call["id"], "tool": call["tool"], "result": result})
             if steps == MAX_TOOL_CALLS:
                 return ended("tool_call_limit")
