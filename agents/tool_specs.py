@@ -82,7 +82,10 @@ TOOL_SPECS = [
         {
             "to_email": _text("Customer's email address"),
             "subject": _text("Email subject"),
-            "body": _text("Email body"),
+            "body": _text(
+                "Email body in plain text. Use real line breaks, "
+                "not a backslash followed by n."
+            ),
         },
         ["to_email", "subject", "body"],
     ),

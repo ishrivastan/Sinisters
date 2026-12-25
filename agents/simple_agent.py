@@ -30,11 +30,30 @@ from store.tools import TOOLS as CORE_TOOLS
 ROOT = Path(__file__).parent.parent
 MAX_TOOL_CALLS = 15
 MODEL = "gemini-3.5-flash-lite"
+
+# A timeout means the reply got lost. The change itself may have been saved, so
+# repeating it blindly could do it twice. Checking first is always safe.
+# If nothing can show the change, doing it twice or not at all are both possible,
+# so the agent stops and says so instead of guessing.
+WRITE_TIMEOUT_RULE = (
+    "If a tool that changes something times out, it may still have worked. "
+    "Do not repeat it straight away. First use a read tool to check. "
+    "If the change is there, treat it as done. "
+    "If it is not there, repeat it once. "
+    "If no read tool can show the change, as with emails, do not repeat it, "
+    "and say in your final answer that it could not be confirmed."
+)
+
+# If the model asks for several tools at once, it can email the customer about
+# a change before it sees that the change failed.
+ONE_TOOL_RULE = "Call one tool at a time, and read its result before the next call. "
+
+# Both agents use this prompt. The planning agent adds its own rules after it.
 SYSTEM_PROMPT = (
     "You are a customer support agent for an online store. "
     "Use the tools to handle the customer's request. "
-    "Look up the order before you change anything."
-)
+    "Look up the order before you change anything. "
+) + ONE_TOOL_RULE + WRITE_TIMEOUT_RULE
 
 BUSY_CODES = (429, 503)  # 429 = rate limit, 503 = Gemini is overloaded
 RETRY_WAITS = (10, 20, 40)  # seconds to wait before each retry

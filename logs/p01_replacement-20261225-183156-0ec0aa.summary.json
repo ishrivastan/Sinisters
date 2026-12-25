@@ -1,0 +1,17 @@
+{
+  "run_id": "p01_replacement-20261225-183156-0ec0aa",
+  "task_id": "p01_replacement",
+  "agent": "planning",
+  "seed": 42,
+  "stop_reason": "final_answer",
+  "tool_calls": 5,
+  "total_tokens": 11995,
+  "error": null,
+  "final": "I have successfully processed your request! \n\n- Checked the details for order `ORD-1001` and verified that the item is in stock.\n- Created a replacement shipment for your Wireless Headphones to be sent to your original address (`12 MG Road, Indore, MP`).\n- Closed your support ticket (`TKT-501`).\n- Sent a confirmation email to `aarav@example.com`.",
+  "customer_messages": [
+    {
+      "after_step": 0,
+      "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address, close my support ticket and confirm the replacement by email."
+    }
+  ]
+}

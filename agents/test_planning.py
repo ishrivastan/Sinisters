@@ -7,8 +7,17 @@ Run from the project root:
 import json
 from tempfile import TemporaryDirectory
 
-from agents.planning_agent import ACT_PROMPT, PLAN_PROMPT, WRITE_TIMEOUT_RULE, PlanningBrain
-from agents.simple_agent import FAKE_PLAN, MAX_TOOL_CALLS, ROOT, run_agent, stuck_brain
+from agents.planning_agent import ACT_PROMPT, PLAN_PROMPT, PlanningBrain
+from agents.simple_agent import (
+    FAKE_PLAN,
+    MAX_TOOL_CALLS,
+    ONE_TOOL_RULE,
+    ROOT,
+    SYSTEM_PROMPT,
+    WRITE_TIMEOUT_RULE,
+    run_agent,
+    stuck_brain,
+)
 from agents.test_faults import END, GOOD_PLAN, LOOK_UP, REFUND, START
 from store.db import reset_db
 from tasks.scoring import load_log
@@ -165,8 +174,10 @@ def main():
     assert "send_email" in shown[-1][-1]["text"].split("UNCERTAIN")[1]
     print("  OK\n")
 
-    print("Prompts: the rule is included, with no hints about a task")
-    assert WRITE_TIMEOUT_RULE in ACT_PROMPT
+    print("Prompts: both agents get the shared rules once, with no hints about a task")
+    for prompt in (SYSTEM_PROMPT, ACT_PROMPT):
+        assert prompt.count(WRITE_TIMEOUT_RULE) == 1
+        assert prompt.count(ONE_TOOL_RULE) == 1
     for hint in ("p05", "ORD-", "TKT-", "ITEM-0"):
         assert hint not in ACT_PROMPT + PLAN_PROMPT, hint
     print("  OK\n")

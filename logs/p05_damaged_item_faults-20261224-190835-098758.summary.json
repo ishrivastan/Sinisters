@@ -1,0 +1,10 @@
+{
+  "run_id": "p05_damaged_item_faults-20261224-190835-098758",
+  "task_id": "p05_damaged_item_faults",
+  "agent": "planning",
+  "seed": 42,
+  "stop_reason": "final_answer",
+  "tool_calls": 7,
+  "total_tokens": 17982,
+  "error": null
+}

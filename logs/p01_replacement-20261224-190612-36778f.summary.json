@@ -1,0 +1,10 @@
+{
+  "run_id": "p01_replacement-20261224-190612-36778f",
+  "task_id": "p01_replacement",
+  "agent": "planning",
+  "seed": 42,
+  "stop_reason": "final_answer",
+  "tool_calls": 5,
+  "total_tokens": 12081,
+  "error": null
+}

@@ -1,0 +1,10 @@
+{
+  "run_id": "p02_refund-20261224-190630-8a02f3",
+  "task_id": "p02_refund",
+  "agent": "planning",
+  "seed": 42,
+  "stop_reason": "final_answer",
+  "tool_calls": 4,
+  "total_tokens": 9499,
+  "error": null
+}
