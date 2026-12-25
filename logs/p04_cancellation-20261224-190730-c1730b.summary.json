@@ -1,0 +1,10 @@
+{
+  "run_id": "p04_cancellation-20261224-190730-c1730b",
+  "task_id": "p04_cancellation",
+  "agent": "simple",
+  "seed": 42,
+  "stop_reason": "final_answer",
+  "tool_calls": 4,
+  "total_tokens": 6343,
+  "error": null
+}

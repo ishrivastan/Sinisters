@@ -1,7 +1,7 @@
 """The planning agent: plan first, keep notes, and handle timeouts with care.
 
 A read that timed out is retried once by the code. A write that timed out is
-never retried by the code: the model is told to check before it repeats it.
+never retried by the code: the shared prompt tells both agents to check first.
 
 Run from the project root:
     python -m agents.planning_agent tasks/practice/p04_cancellation.json
@@ -38,24 +38,11 @@ PLAN_PROMPT = (
     f"The agent has these tools:\n{TOOL_LIST}"
 )
 
-# A timeout means the reply got lost. The change itself may have been saved, so
-# repeating it blindly could do it twice. Checking first is always safe.
-# If nothing can show the change, doing it twice or not at all are both possible,
-# so the agent stops and says so instead of guessing.
-WRITE_TIMEOUT_RULE = (
-    "If a tool that changes something times out, it may still have worked. "
-    "Do not repeat it straight away. First use a read tool to check. "
-    "If the change is there, treat it as done. "
-    "If it is not there, repeat it once. "
-    "If no read tool can show the change, as with emails, do not repeat it, "
-    "and say in your final answer that it could not be confirmed."
-)
-
 ACT_PROMPT = SYSTEM_PROMPT + (
     " Follow the plan, and change it if the results show that you should. "
-    "Call one tool at a time, and read your notes before each call. "
-    "If two notes disagree, trust the later step. "
-) + WRITE_TIMEOUT_RULE
+    "Read your notes before each call. "
+    "If two notes disagree, trust the later step."
+)
 
 
 # Sent to the planner when the customer writes again during a run.
