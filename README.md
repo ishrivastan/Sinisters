@@ -22,6 +22,7 @@ Two AI agents operate in the same environment using the same tools and AI model,
 
 ## System Architecture
 
+```text
 Customer Task
       |
       v
@@ -38,7 +39,7 @@ Success Checker and Scoring Engine
       |
       v
 Evaluation Results and Dashboard
-
+```
 
 ## Agent Architectures
 
