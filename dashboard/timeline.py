@@ -33,8 +33,10 @@ def load_run(log_path):
 
 
 def load_scores(log_dir):
-    """Return {run_id: scores} from results.json, for runs made by run_all."""
-    results = read_json(Path(log_dir) / "results.json", [])
+    """Return {run_id: scores} for runs made by run_all, before and after tuning."""
+    results = []
+    for name in ("results_before.json", "results.json"):
+        results += read_json(Path(log_dir) / name, [])
     return {r["run"]["run_id"]: r["scores"] for r in results if r["scores"]}
 
 

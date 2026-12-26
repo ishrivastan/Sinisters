@@ -94,6 +94,21 @@ Six practice tasks were evaluated using both agents, with one trial per task bef
 
 Practice results were used to evaluate and refine agent behaviour. These results alone are insufficient to establish general performance improvements.
 
+## Surprise Task Results
+
+After tuning, the two hardest practice tasks were run again on 2026-12-26 with both agents and three trials each, 12 runs in total. In p05 the stock runs out and the refund reply times out. In p06 the customer changes their mind after the first tool call. The results are in `logs/results_surprises.json`.
+
+| Task | Agent | Passed | Database Checks | Average Tool Calls | Average Tokens |
+|---|---|---:|---:|---:|---:|
+| p05 damaged item | Simple | 3/3 | 24/24 | 7.33 | 13,409 |
+| p05 damaged item | Planning | 3/3 | 24/24 | 7.00 | 18,495 |
+| p06 change of mind | Simple | 3/3 | 33/33 | 5.00 | 8,851 |
+| p06 change of mind | Planning | 3/3 | 33/33 | 5.00 | 12,878 |
+
+- In all six p05 runs, the agent looked up the order after the timeout and did not repeat the refund.
+- Both agents passed everything, so these runs do not show that planning is more reliable. The simple agent used about 29% fewer tokens in total.
+- Both tasks were also used for tuning, and three trials is a small number, so this does not show how the agents handle new surprises.
+
 ## Final Held-Out Evaluation
 
 The final evaluation used three private held-out tasks, two agents and three trials per agent for each task.
@@ -118,6 +133,8 @@ Total evaluations: 3 × 2 × 3 = 18
 
 ### Key Findings
 
+Held-out tasks:
+
 - All 18 held-out evaluations completed successfully.
 - All 168 database checks passed.
 - Both agents achieved identical task completion and planning efficiency.
@@ -127,6 +144,14 @@ Total evaluations: 3 × 2 × 3 = 18
 For the tested held-out tasks, additional planning increased token consumption without improving task completion.
 
 This does not establish that the simple agent performs better in all environments.
+
+What went wrong before tuning:
+
+- The simple agent failed the damaged item task (p05) with 6/8 checks, because it refunded the customer twice.
+- The first refund was saved, but its reply was lost to an injected timeout. The agent sent the same refund again straight away, without looking up the order first.
+- It then told the customer about one refund of ₹2,500 and never mentioned the second.
+- After this, both agents were told to check with a lookup before repeating a change that timed out.
+- This was one run, so it shows that the mistake can happen, not how often.
 
 ## Fault Injection and Recovery
 
@@ -190,10 +215,14 @@ Sinisters/
 │   ├── run_logger.py
 │   └── tool_specs.py
 ├── dashboard/
+│   ├── app.py
 │   ├── comparison.py
 │   ├── timeline.py
+│   ├── test_app.py
 │   ├── test_comparison.py
 │   └── test_timeline.py
+├── docs/
+│   └── decisions/
 ├── store/
 ├── tasks/
 │   ├── practice/
@@ -202,9 +231,14 @@ Sinisters/
 │   ├── memory_checker.py
 │   └── reproducibility.py
 ├── logs/
+│   ├── results.json
+│   ├── results_before.json
+│   ├── results_surprises.json
+│   └── reproducibility_report.json
 ├── .gitignore
 ├── LICENSE
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
 ## Installation and Setup
@@ -218,8 +252,22 @@ cd Sinisters
 
 ### 2. Install dependencies
 
+The versions in `requirements.txt` were tested with Python 3.13. Create a virtual environment and activate it:
+
 ```bash
-python -m pip install google-genai python-dotenv streamlit pandas pyyaml
+python -m venv .venv
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# macOS or Linux
+source .venv/bin/activate
+```
+
+Then install the packages:
+
+```bash
+python -m pip install -r requirements.txt
 ```
 
 ### 3. Configure Gemini API access
@@ -240,17 +288,20 @@ Never commit API keys to GitHub.
 python -m agents.run_all tasks/practice --trials 1
 ```
 
-### Run the comparison dashboard
+### Run the dashboard
+
+```bash
+python -m streamlit run dashboard/app.py
+```
+
+It has two pages: the agent comparison and the run timeline. Each page also works on its own:
 
 ```bash
 python -m streamlit run dashboard/comparison.py
-```
-
-### Run the execution timeline
-
-```bash
 python -m streamlit run dashboard/timeline.py
 ```
+
+Run logs are not in Git, so a fresh clone shows only the sample run in the timeline until you run an agent.
 
 ### Run automated tests
 
@@ -261,7 +312,11 @@ python -m agents.test_change_of_mind
 python -m agents.test_run_all
 python -m dashboard.test_comparison
 python -m dashboard.test_timeline
+python -m dashboard.test_app
+python -m store.replay_test
 ```
+
+The tests do not use Gemini, so they need no API key.
 
 Run database-dependent tests sequentially because the simulation uses a shared SQLite database.
 

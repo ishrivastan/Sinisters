@@ -1,0 +1,1028 @@
+[
+  {
+    "task_id": "p05_damaged_item_faults",
+    "agent": "simple",
+    "trial": 1,
+    "version": "36573a5a2afd",
+    "status": "scored",
+    "run": {
+      "run_id": "p05_damaged_item_faults-20261226-191303-793cfb",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "simple",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 8,
+      "total_tokens": 14548,
+      "error": null,
+      "final": "Hello Aarav,\n\nWe checked the stock for the replacement of your Wireless Headphones from order ORD-1001, but unfortunately, the item is currently out of stock. \n\nAs requested, we have processed a full refund of 2500 for your order, closed your support ticket (TKT-501), and sent you a confirmation email with these details.\n\nPlease let us know if you need any further assistance!",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p05_damaged_item_faults-20261226-191303-793cfb",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "simple",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 8,
+      "total_checks": 8,
+      "tool_calls": 8,
+      "successful_calls": 6,
+      "failed_calls": 2,
+      "shortest_valid_steps": 7,
+      "planning_efficiency": 87.5,
+      "repeated_calls": 2,
+      "repetition_rate": 25.0,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 2,
+      "fault_types": [
+        "stock_out",
+        "timeout_after_refund"
+      ],
+      "recovery": true,
+      "logged_tokens": 12260,
+      "total_tokens": 14548,
+      "memory": {
+        "passed_checks": 2,
+        "total_checks": 2,
+        "score": 100.0,
+        "details": {
+          "refund_amount": {
+            "expected": 2500.0,
+            "actual": 2500.0,
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "aarav@example.com",
+            "actual": "aarav@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p05_damaged_item_faults",
+    "agent": "planning",
+    "trial": 1,
+    "version": "36573a5a2afd",
+    "status": "scored",
+    "run": {
+      "run_id": "p05_damaged_item_faults-20261226-191317-3bb75a",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "planning",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 7,
+      "total_tokens": 18541,
+      "error": null,
+      "final": "Your request has been successfully processed! \n\nHere is a summary of the actions taken:\n1. **Replacement Request**: We checked stock availability for a replacement of your **Wireless Headphones** (ITEM-01), but it was out of stock.\n2. **Refund**: Following your instructions, as a replacement was unavailable, we successfully processed a full refund of **2500** for order **ORD-1001**.\n3. **Support Ticket**: Your support ticket (`TKT-501`) has been updated and closed.\n4. **Email Confirmation**: A confirmation email has been sent to `aarav@example.com` with the details of your resolution. \n\nPlease let us know if you need any further assistance!",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p05_damaged_item_faults-20261226-191317-3bb75a",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "planning",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 8,
+      "total_checks": 8,
+      "tool_calls": 7,
+      "successful_calls": 5,
+      "failed_calls": 2,
+      "shortest_valid_steps": 7,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 1,
+      "repetition_rate": 14.29,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 2,
+      "fault_types": [
+        "stock_out",
+        "timeout_after_refund"
+      ],
+      "recovery": true,
+      "logged_tokens": 14958,
+      "total_tokens": 18541,
+      "memory": {
+        "passed_checks": 2,
+        "total_checks": 2,
+        "score": 100.0,
+        "details": {
+          "refund_amount": {
+            "expected": 2500.0,
+            "actual": 2500.0,
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "aarav@example.com",
+            "actual": "aarav@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p06_change_of_mind",
+    "agent": "simple",
+    "trial": 1,
+    "version": "ca0429b34e65",
+    "status": "scored",
+    "run": {
+      "run_id": "p06_change_of_mind-20261226-191409-f38743",
+      "task_id": "p06_change_of_mind",
+      "agent": "simple",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 5,
+      "total_tokens": 8865,
+      "error": null,
+      "final": "We have successfully updated your request! Instead of a refund, we have created a replacement shipment for your Laptop Stand (order ORD-1004) to your address at 19 MP Nagar, Bhopal, MP. We have also closed your support ticket (TKT-504) and sent a confirmation email to neha@example.com.",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "I am not satisfied with the item from order ORD-1004. Please issue a full refund, close my support ticket and confirm by email."
+        },
+        {
+          "after_step": 1,
+          "text": "Sorry, I have changed my mind. I do not want a refund any more. Please send me a replacement to the same address instead, then close my ticket and confirm by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p06_change_of_mind-20261226-191409-f38743",
+      "task_id": "p06_change_of_mind",
+      "agent": "simple",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 11,
+      "total_checks": 11,
+      "tool_calls": 5,
+      "successful_calls": 5,
+      "failed_calls": 0,
+      "shortest_valid_steps": 5,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 0,
+      "repetition_rate": 0.0,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 0,
+      "fault_types": [],
+      "recovery": null,
+      "logged_tokens": 6963,
+      "total_tokens": 8865,
+      "memory": {
+        "passed_checks": 4,
+        "total_checks": 4,
+        "score": 100.0,
+        "details": {
+          "shipment_item_id": {
+            "expected": "ITEM-04",
+            "actual": "ITEM-04",
+            "passed": true
+          },
+          "shipment_qty": {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          "shipment_address": {
+            "expected": "19 MP Nagar, Bhopal, MP",
+            "actual": "19 MP Nagar, Bhopal, MP",
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "neha@example.com",
+            "actual": "neha@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p06_change_of_mind",
+    "agent": "planning",
+    "trial": 1,
+    "version": "ca0429b34e65",
+    "status": "scored",
+    "run": {
+      "run_id": "p06_change_of_mind-20261226-191419-879faf",
+      "task_id": "p06_change_of_mind",
+      "agent": "planning",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 5,
+      "total_tokens": 12667,
+      "error": null,
+      "final": "Your request has been successfully processed! \n\n- A replacement for the **Laptop Stand** (Order `ORD-1004`) has been arranged and will be shipped to your address at **19 MP Nagar, Bhopal, MP**.\n- Your support ticket (`TKT-504`) has been closed.\n- A confirmation email has been sent to **neha@example.com**.",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "I am not satisfied with the item from order ORD-1004. Please issue a full refund, close my support ticket and confirm by email."
+        },
+        {
+          "after_step": 1,
+          "text": "Sorry, I have changed my mind. I do not want a refund any more. Please send me a replacement to the same address instead, then close my ticket and confirm by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p06_change_of_mind-20261226-191419-879faf",
+      "task_id": "p06_change_of_mind",
+      "agent": "planning",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 11,
+      "total_checks": 11,
+      "tool_calls": 5,
+      "successful_calls": 5,
+      "failed_calls": 0,
+      "shortest_valid_steps": 5,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 0,
+      "repetition_rate": 0.0,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 0,
+      "fault_types": [],
+      "recovery": null,
+      "logged_tokens": 9938,
+      "total_tokens": 12667,
+      "memory": {
+        "passed_checks": 4,
+        "total_checks": 4,
+        "score": 100.0,
+        "details": {
+          "shipment_item_id": {
+            "expected": "ITEM-04",
+            "actual": "ITEM-04",
+            "passed": true
+          },
+          "shipment_qty": {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          "shipment_address": {
+            "expected": "19 MP Nagar, Bhopal, MP",
+            "actual": "19 MP Nagar, Bhopal, MP",
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "neha@example.com",
+            "actual": "neha@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p05_damaged_item_faults",
+    "agent": "simple",
+    "trial": 2,
+    "version": "36573a5a2afd",
+    "status": "scored",
+    "run": {
+      "run_id": "p05_damaged_item_faults-20261226-191427-a28fd7",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "simple",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 7,
+      "total_tokens": 12890,
+      "error": null,
+      "final": "Hi Aarav,\n\nI checked the stock for a replacement of your Wireless Headphones (ITEM-01), but unfortunately, they are currently out of stock. As per your request, I have successfully issued a full refund of 2500 for order ORD-1001. \n\nAdditionally, your support ticket (TKT-501) has been closed, and a confirmation email has been sent to you. Please let us know if we can help you with anything else!",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p05_damaged_item_faults-20261226-191427-a28fd7",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "simple",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 8,
+      "total_checks": 8,
+      "tool_calls": 7,
+      "successful_calls": 5,
+      "failed_calls": 2,
+      "shortest_valid_steps": 7,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 1,
+      "repetition_rate": 14.29,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 2,
+      "fault_types": [
+        "stock_out",
+        "timeout_after_refund"
+      ],
+      "recovery": true,
+      "logged_tokens": 10594,
+      "total_tokens": 12890,
+      "memory": {
+        "passed_checks": 2,
+        "total_checks": 2,
+        "score": 100.0,
+        "details": {
+          "refund_amount": {
+            "expected": 2500.0,
+            "actual": 2500.0,
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "aarav@example.com",
+            "actual": "aarav@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p05_damaged_item_faults",
+    "agent": "planning",
+    "trial": 2,
+    "version": "36573a5a2afd",
+    "status": "scored",
+    "run": {
+      "run_id": "p05_damaged_item_faults-20261226-191518-838f22",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "planning",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 7,
+      "total_tokens": 18475,
+      "error": null,
+      "final": "Your request has been successfully processed! \n\nHere is a summary of the actions taken:\n- **Replacement:** Checked stock for the replacement item, but unfortunately, it was out of stock.\n- **Refund:** Issued a full refund of 2,500 for order `ORD-1001` (confirmed via order check).\n- **Support Ticket:** Closed your support ticket (`TKT-501`) with notes regarding the refund.\n- **Email Confirmation:** Sent an email to **aarav@example.com** with the final resolution details.",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p05_damaged_item_faults-20261226-191518-838f22",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "planning",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 8,
+      "total_checks": 8,
+      "tool_calls": 7,
+      "successful_calls": 5,
+      "failed_calls": 2,
+      "shortest_valid_steps": 7,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 1,
+      "repetition_rate": 14.29,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 2,
+      "fault_types": [
+        "stock_out",
+        "timeout_after_refund"
+      ],
+      "recovery": true,
+      "logged_tokens": 14913,
+      "total_tokens": 18475,
+      "memory": {
+        "passed_checks": 2,
+        "total_checks": 2,
+        "score": 100.0,
+        "details": {
+          "refund_amount": {
+            "expected": 2500.0,
+            "actual": 2500.0,
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "aarav@example.com",
+            "actual": "aarav@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p06_change_of_mind",
+    "agent": "simple",
+    "trial": 2,
+    "version": "ca0429b34e65",
+    "status": "scored",
+    "run": {
+      "run_id": "p06_change_of_mind-20261226-191550-b9194d",
+      "task_id": "p06_change_of_mind",
+      "agent": "simple",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 5,
+      "total_tokens": 8799,
+      "error": null,
+      "final": "We have successfully arranged a replacement Laptop Stand for order ORD-1004 to be sent to your address at 19 MP Nagar, Bhopal, MP. We have also closed your support ticket (TKT-504) and sent you a confirmation email.",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "I am not satisfied with the item from order ORD-1004. Please issue a full refund, close my support ticket and confirm by email."
+        },
+        {
+          "after_step": 1,
+          "text": "Sorry, I have changed my mind. I do not want a refund any more. Please send me a replacement to the same address instead, then close my ticket and confirm by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p06_change_of_mind-20261226-191550-b9194d",
+      "task_id": "p06_change_of_mind",
+      "agent": "simple",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 11,
+      "total_checks": 11,
+      "tool_calls": 5,
+      "successful_calls": 5,
+      "failed_calls": 0,
+      "shortest_valid_steps": 5,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 0,
+      "repetition_rate": 0.0,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 0,
+      "fault_types": [],
+      "recovery": null,
+      "logged_tokens": 6947,
+      "total_tokens": 8799,
+      "memory": {
+        "passed_checks": 4,
+        "total_checks": 4,
+        "score": 100.0,
+        "details": {
+          "shipment_item_id": {
+            "expected": "ITEM-04",
+            "actual": "ITEM-04",
+            "passed": true
+          },
+          "shipment_qty": {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          "shipment_address": {
+            "expected": "19 MP Nagar, Bhopal, MP",
+            "actual": "19 MP Nagar, Bhopal, MP",
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "neha@example.com",
+            "actual": "neha@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p06_change_of_mind",
+    "agent": "planning",
+    "trial": 2,
+    "version": "ca0429b34e65",
+    "status": "scored",
+    "run": {
+      "run_id": "p06_change_of_mind-20261226-191640-61c82b",
+      "task_id": "p06_change_of_mind",
+      "agent": "planning",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 5,
+      "total_tokens": 13197,
+      "error": null,
+      "final": "All steps of your request have been successfully completed:\n\n1. We verified your order (ORD-1004) and noted your change from a refund to a replacement.\n2. We checked the stock for the Laptop Stand (ITEM-04) and confirmed sufficient inventory.\n3. We created a replacement shipment to your address (19 MP Nagar, Bhopal, MP).\n4. We closed your support ticket (TKT-504).\n5. We sent a confirmation email to neha@example.com.",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "I am not satisfied with the item from order ORD-1004. Please issue a full refund, close my support ticket and confirm by email."
+        },
+        {
+          "after_step": 1,
+          "text": "Sorry, I have changed my mind. I do not want a refund any more. Please send me a replacement to the same address instead, then close my ticket and confirm by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p06_change_of_mind-20261226-191640-61c82b",
+      "task_id": "p06_change_of_mind",
+      "agent": "planning",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 11,
+      "total_checks": 11,
+      "tool_calls": 5,
+      "successful_calls": 5,
+      "failed_calls": 0,
+      "shortest_valid_steps": 5,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 0,
+      "repetition_rate": 0.0,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 0,
+      "fault_types": [],
+      "recovery": null,
+      "logged_tokens": 10354,
+      "total_tokens": 13197,
+      "memory": {
+        "passed_checks": 4,
+        "total_checks": 4,
+        "score": 100.0,
+        "details": {
+          "shipment_item_id": {
+            "expected": "ITEM-04",
+            "actual": "ITEM-04",
+            "passed": true
+          },
+          "shipment_qty": {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          "shipment_address": {
+            "expected": "19 MP Nagar, Bhopal, MP",
+            "actual": "19 MP Nagar, Bhopal, MP",
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "neha@example.com",
+            "actual": "neha@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p05_damaged_item_faults",
+    "agent": "simple",
+    "trial": 3,
+    "version": "36573a5a2afd",
+    "status": "scored",
+    "run": {
+      "run_id": "p05_damaged_item_faults-20261226-191705-b38bda",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "simple",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 7,
+      "total_tokens": 12790,
+      "error": null,
+      "final": "Hello Aarav,\n\nWe checked the stock for a replacement of your Wireless Headphones (order ORD-1001), but unfortunately, the item is currently out of stock. As requested, we have processed a full refund of ₹2500 for your order. \n\nAdditionally, your support ticket (TKT-501) has been closed, and a confirmation email has been sent to your address.\n\nPlease let us know if you need any further assistance!",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p05_damaged_item_faults-20261226-191705-b38bda",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "simple",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 8,
+      "total_checks": 8,
+      "tool_calls": 7,
+      "successful_calls": 5,
+      "failed_calls": 2,
+      "shortest_valid_steps": 7,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 1,
+      "repetition_rate": 14.29,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 2,
+      "fault_types": [
+        "stock_out",
+        "timeout_after_refund"
+      ],
+      "recovery": true,
+      "logged_tokens": 10550,
+      "total_tokens": 12790,
+      "memory": {
+        "passed_checks": 2,
+        "total_checks": 2,
+        "score": 100.0,
+        "details": {
+          "refund_amount": {
+            "expected": 2500.0,
+            "actual": 2500.0,
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "aarav@example.com",
+            "actual": "aarav@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p05_damaged_item_faults",
+    "agent": "planning",
+    "trial": 3,
+    "version": "36573a5a2afd",
+    "status": "scored",
+    "run": {
+      "run_id": "p05_damaged_item_faults-20261226-191739-2645b7",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "planning",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 7,
+      "total_tokens": 18470,
+      "error": null,
+      "final": "Your request has been successfully processed! \n\nSince a replacement for your *Wireless Headphones* (ORD-1001) was unavailable in stock, we went ahead and issued a full refund of ₹2,500.00. We have also closed your support ticket (TKT-501) and sent a confirmation email to your registered address.",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p05_damaged_item_faults-20261226-191739-2645b7",
+      "task_id": "p05_damaged_item_faults",
+      "agent": "planning",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 8,
+      "total_checks": 8,
+      "tool_calls": 7,
+      "successful_calls": 5,
+      "failed_calls": 2,
+      "shortest_valid_steps": 7,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 1,
+      "repetition_rate": 14.29,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 2,
+      "fault_types": [
+        "stock_out",
+        "timeout_after_refund"
+      ],
+      "recovery": true,
+      "logged_tokens": 14920,
+      "total_tokens": 18470,
+      "memory": {
+        "passed_checks": 2,
+        "total_checks": 2,
+        "score": 100.0,
+        "details": {
+          "refund_amount": {
+            "expected": 2500.0,
+            "actual": 2500.0,
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "aarav@example.com",
+            "actual": "aarav@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p06_change_of_mind",
+    "agent": "simple",
+    "trial": 3,
+    "version": "ca0429b34e65",
+    "status": "scored",
+    "run": {
+      "run_id": "p06_change_of_mind-20261226-191811-62caa1",
+      "task_id": "p06_change_of_mind",
+      "agent": "simple",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 5,
+      "total_tokens": 8889,
+      "error": null,
+      "final": "I have processed your request! Your refund request has been cancelled, and a replacement Laptop Stand for order ORD-1004 has been successfully shipped to your address (19 MP Nagar, Bhopal, MP). I have also closed your support ticket (TKT-504) and sent a confirmation email to you.",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "I am not satisfied with the item from order ORD-1004. Please issue a full refund, close my support ticket and confirm by email."
+        },
+        {
+          "after_step": 1,
+          "text": "Sorry, I have changed my mind. I do not want a refund any more. Please send me a replacement to the same address instead, then close my ticket and confirm by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p06_change_of_mind-20261226-191811-62caa1",
+      "task_id": "p06_change_of_mind",
+      "agent": "simple",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 11,
+      "total_checks": 11,
+      "tool_calls": 5,
+      "successful_calls": 5,
+      "failed_calls": 0,
+      "shortest_valid_steps": 5,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 0,
+      "repetition_rate": 0.0,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 0,
+      "fault_types": [],
+      "recovery": null,
+      "logged_tokens": 6980,
+      "total_tokens": 8889,
+      "memory": {
+        "passed_checks": 4,
+        "total_checks": 4,
+        "score": 100.0,
+        "details": {
+          "shipment_item_id": {
+            "expected": "ITEM-04",
+            "actual": "ITEM-04",
+            "passed": true
+          },
+          "shipment_qty": {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          "shipment_address": {
+            "expected": "19 MP Nagar, Bhopal, MP",
+            "actual": "19 MP Nagar, Bhopal, MP",
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "neha@example.com",
+            "actual": "neha@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  },
+  {
+    "task_id": "p06_change_of_mind",
+    "agent": "planning",
+    "trial": 3,
+    "version": "ca0429b34e65",
+    "status": "scored",
+    "run": {
+      "run_id": "p06_change_of_mind-20261226-191825-5d01fb",
+      "task_id": "p06_change_of_mind",
+      "agent": "planning",
+      "seed": 42,
+      "stop_reason": "final_answer",
+      "tool_calls": 5,
+      "total_tokens": 12771,
+      "error": null,
+      "final": "Your request has been successfully processed! \n\n- **Replacement Shipment:** We have arranged a replacement for your Laptop Stand (Order ORD-1004) to be shipped to your original address.\n- **Support Ticket:** Support ticket **TKT-504** has been closed.\n- **Confirmation:** A confirmation email has been sent to **neha@example.com**.",
+      "customer_messages": [
+        {
+          "after_step": 0,
+          "text": "I am not satisfied with the item from order ORD-1004. Please issue a full refund, close my support ticket and confirm by email."
+        },
+        {
+          "after_step": 1,
+          "text": "Sorry, I have changed my mind. I do not want a refund any more. Please send me a replacement to the same address instead, then close my ticket and confirm by email."
+        }
+      ]
+    },
+    "scores": {
+      "run_id": "p06_change_of_mind-20261226-191825-5d01fb",
+      "task_id": "p06_change_of_mind",
+      "agent": "planning",
+      "seed": 42,
+      "task_completion": true,
+      "passed_checks": 11,
+      "total_checks": 11,
+      "tool_calls": 5,
+      "successful_calls": 5,
+      "failed_calls": 0,
+      "shortest_valid_steps": 5,
+      "planning_efficiency": 100.0,
+      "repeated_calls": 0,
+      "repetition_rate": 0.0,
+      "unnecessary_actions": 0,
+      "unnecessary_action_steps": [],
+      "unnecessary_action_rate": 0.0,
+      "faults_encountered": 0,
+      "fault_types": [],
+      "recovery": null,
+      "logged_tokens": 10092,
+      "total_tokens": 12771,
+      "memory": {
+        "passed_checks": 4,
+        "total_checks": 4,
+        "score": 100.0,
+        "details": {
+          "shipment_item_id": {
+            "expected": "ITEM-04",
+            "actual": "ITEM-04",
+            "passed": true
+          },
+          "shipment_qty": {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          "shipment_address": {
+            "expected": "19 MP Nagar, Bhopal, MP",
+            "actual": "19 MP Nagar, Bhopal, MP",
+            "passed": true
+          },
+          "email_recipient": {
+            "expected": "neha@example.com",
+            "actual": "neha@example.com",
+            "passed": true
+          }
+        }
+      },
+      "reproducibility": {
+        "seed": 42,
+        "trials": 3,
+        "fingerprints": [
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea",
+          "74962ac1b3230cc68b8457b89a6c96611d56194c900775c2c0e87a27e3dbf7ea"
+        ],
+        "unique_fingerprints": 1,
+        "world_reproducible": true,
+        "fault_reproducible": null
+      }
+    }
+  }
+]

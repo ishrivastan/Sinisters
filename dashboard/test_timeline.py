@@ -4,12 +4,34 @@ Run from the project root:
     python -m dashboard.test_timeline
 """
 
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from streamlit.testing.v1 import AppTest
 
-from dashboard.timeline import ROOT, SAMPLE_LOG, build_timeline, load_run
+from dashboard.timeline import ROOT, SAMPLE_LOG, build_timeline, load_run, load_scores
+
+
+def test_scores():
+    """Scores come from both result files, and either file may be missing."""
+    def result(run_id, scores):
+        return {"run": {"run_id": run_id}, "scores": scores}
+
+    failed, passed = {"task_completion": False}, {"task_completion": True}
+    with TemporaryDirectory() as tmp:
+        assert load_scores(tmp) == {}
+        before = [result("old", failed), result("gemini-error", None)]
+        (Path(tmp) / "results_before.json").write_text(json.dumps(before), encoding="utf-8")
+        assert load_scores(tmp) == {"old": failed}
+        (Path(tmp) / "results.json").write_text(
+            json.dumps([result("new", passed)]), encoding="utf-8")
+        assert load_scores(tmp) == {"old": failed, "new": passed}
 
 
 def main():
+    test_scores()
+
     steps, summary = load_run(SAMPLE_LOG)
     assert summary == {} and len(build_timeline(steps, summary)) == 7
 
