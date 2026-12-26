@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 
@@ -8,16 +7,28 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 LOG_DIR = ROOT / "logs"
 
+HELD_OUT_FILE = ROOT / "tasks" / "held_out" / "evaluation" / "results_held_out.json"
+
 AGENTS = ["simple", "planning"]
 
 
 def load_results(filename):
     path = LOG_DIR / filename
 
+    return read_results(path)
+
+
+def read_results(path):
+    path = Path(path)
+
     if not path.exists():
         return []
 
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_held_out_results():
+    return read_results(HELD_OUT_FILE)
 
 
 def average(values):
@@ -329,7 +340,7 @@ def show_charts(results):
         )
 
 
-def show_task_results(results):
+def show_task_results(results, private=False):
     st.header("Individual Task Results")
 
     rows = []
@@ -388,10 +399,13 @@ def show_task_results(results):
         use_container_width=True
     )
 
+    if private:
+        st.warning("Private evaluation data: do not commit or share this CSV.")
+
     st.download_button(
         "Download Results as CSV",
         data=df.to_csv(index=False),
-        file_name="agent_comparison.csv",
+        file_name=("private_held_out_comparison.csv" if private else "agent_comparison.csv"),
         mime="text/csv"
     )
 
@@ -483,16 +497,22 @@ def main():
 
     dataset = st.sidebar.selectbox(
         "Evaluation Dataset",
-        ["After Tuning", "Before Tuning"]
+        ["After Tuning", "Before Tuning", "Held-out — Final evaluation"]
     )
 
-    results = (
-        after if dataset == "After Tuning"
-        else before
-    )
+    private = dataset == "Held-out — Final evaluation"
+    if private:
+        try:
+            results = load_held_out_results()
+        except (OSError, ValueError) as error:
+            st.error(f"Unable to load private results: {error}")
+            return
+        st.info("Private local evaluation. Do not share task-level results.")
+    else:
+        results = after if dataset == "After Tuning" else before
 
     if not results:
-        st.warning("No evaluation results found.")
+        st.warning("No local held-out results found." if private else "No evaluation results found.")
         return
 
     task_ids = sorted({
@@ -502,7 +522,8 @@ def main():
     selected_tasks = st.sidebar.multiselect(
         "Select Tasks",
         task_ids,
-        default=task_ids
+        default=task_ids,
+        key=f"tasks_{dataset}"
     )
 
     filtered = [
@@ -539,19 +560,17 @@ def main():
         show_charts(filtered)
 
     with tasks:
-        show_task_results(filtered)
+        show_task_results(filtered, private=private)
 
     with tuning:
-        show_tuning_comparison(
-            [
-                r for r in before
-                if r["task_id"] in selected_tasks
-            ],
-            [
-                r for r in after
-                if r["task_id"] in selected_tasks
-            ]
-        )
+        if private:
+            st.info("Tuning comparisons use practice data only, not held-out tasks.")
+            show_tuning_comparison(before, after)
+        else:
+            show_tuning_comparison(
+                [r for r in before if r["task_id"] in selected_tasks],
+                [r for r in after if r["task_id"] in selected_tasks]
+            )
 
     with st.expander("Evaluation Methodology"):
         st.markdown("""

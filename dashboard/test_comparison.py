@@ -1,6 +1,8 @@
-
 from dashboard.comparison import (
     load_results,
+    load_held_out_results,
+    HELD_OUT_FILE,
+    read_results,
     summarize,
     average,
     percentage,
@@ -142,6 +144,43 @@ def test_no_fault():
     print("PASS: Recovery not applicable")
 
 
+def test_private_loader():
+    import tempfile
+    from pathlib import Path
+    import json
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "results.json"
+        assert read_results(path) == []
+        path.write_text(json.dumps([{"agent": "simple"}]), encoding="utf-8")
+        assert read_results(path) == [{"agent": "simple"}]
+
+    print("PASS: Private results loader")
+
+
+def test_held_out_results():
+    if not HELD_OUT_FILE.exists():
+        print("SKIP: Private held-out results unavailable")
+        return
+
+    results = load_held_out_results()
+    assert isinstance(results, list)
+    keys = [(r["task_id"], r["agent"], r["trial"]) for r in results]
+    assert len(keys) == len(set(keys))
+
+    for agent in ("simple", "planning"):
+        selected = [r for r in results if r["agent"] == agent]
+        metrics = summarize(results, agent)
+        assert metrics["runs"] + metrics["excluded_runs"] == len(selected)
+        valid = [r for r in selected if r["status"] == "scored" and r.get("scores")]
+        assert metrics["total_tokens"] == sum(
+            r["run"]["total_tokens"] for r in valid
+            if r["run"].get("total_tokens") is not None
+        )
+
+    print("PASS: Private held-out result consistency")
+
+
 if __name__ == "__main__":
     test_helpers()
     test_practice_results()
@@ -149,5 +188,7 @@ if __name__ == "__main__":
     test_api_error()
     test_failed_run()
     test_no_fault()
+    test_private_loader()
+    test_held_out_results()
 
     print("\nAll comparison dashboard tests passed.")
