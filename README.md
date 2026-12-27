@@ -207,13 +207,20 @@ The Streamlit dashboard provides:
 
 ```text
 Sinisters/
+├── .streamlit/
+│   └── config.toml
 ├── agents/
+│   ├── README.md
 │   ├── simple_agent.py
 │   ├── planning_agent.py
 │   ├── run_all.py
 │   ├── run_held_out.py
 │   ├── run_logger.py
-│   └── tool_specs.py
+│   ├── tool_specs.py
+│   ├── test_change_of_mind.py
+│   ├── test_faults.py
+│   ├── test_planning.py
+│   └── test_run_all.py
 ├── dashboard/
 │   ├── app.py
 │   ├── comparison.py
@@ -350,6 +357,9 @@ The held-out runner and dashboard support local evaluation when the private data
 
 ## Team
 
-Team Sinisters
+Team Sinisters — LearningPanda National AI Agents Hackathon 2026 (PS04):
 
-Developed for the LearningPanda AI Agents Hackathon — PS04.
+- Ishan Shrivastava (`@ishrivastan`)
+- Sonika R. Chandra (`@Sonika-Chandra`)
+- Mandapati Sai Venkat Yashwant (`@mandapatiyashwant-maker`)
+- Sonali Lakra

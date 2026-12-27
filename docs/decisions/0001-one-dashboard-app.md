@@ -1,6 +1,6 @@
 # 0001: One dashboard app with two pages
 
-Status: draft, 2026-12-26
+Status: accepted, 2026-12-26
 
 **Decision:** `dashboard/app.py` uses Streamlit's `st.navigation` to show `comparison.py` and `timeline.py` as two pages.
 
