@@ -269,7 +269,7 @@ def show_comparison(results):
     st.dataframe(
         pd.DataFrame(rows),
         hide_index=True,
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -396,7 +396,7 @@ def show_task_results(results, private=False):
     st.dataframe(
         df,
         hide_index=True,
-        use_container_width=True
+        width="stretch"
     )
 
     if private:
@@ -453,7 +453,7 @@ def show_tuning_comparison(before, after):
     st.dataframe(
         df,
         hide_index=True,
-        use_container_width=True
+        width="stretch"
     )
 
     chart_data = df.pivot(

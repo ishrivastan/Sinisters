@@ -115,3 +115,35 @@ Required keys: `run_id`, `task_id`, `agent`, `seed`, `step_number`, `tool`, `inp
 - `fault` is `null` or the name of the injected fault. It is never shown to the agent.
 - `time` is a UTC timestamp. `tokens` is the number used by the LLM call that chose this tool.
 - Example: `dashboard/sample_log.jsonl`.
+
+---
+
+## Fault Injection, Scenario Config & Replay (Day 4)
+
+### Reset & Snapshot Helpers (`store/db.py`)
+- `reset_db(seed=42, db_path=DB_PATH, stock_overrides=None)` recreates and seeds `store/store.db` deterministically, with optional per-item stock overrides.
+- `get_db_snapshot(db_path=DB_PATH, include_timestamps=...)` captures the current database state; passing `include_timestamps=False` omits `created_at` and `sent_at` so identical runs remain comparable across timestamps.
+
+### Event-Triggered Fault Hooks (`store/faults.py`)
+- `set_stock_qty(item_id, stock_qty=0, db_path=DB_PATH)` updates `inventory.stock_qty` directly in SQLite so stock-out failures happen against real database state.
+- `FaultRunner(faults=None, db_path=DB_PATH)` wraps tool calls via `runner.call(tool_name, inputs, tool_fn)` and returns `(result_for_agent, fault_tag_for_log)`, keeping the `fault` label out of the dict returned to the agent.
+- Supported fault types:
+  - `stock_out` (`before_execution`): updates `inventory.stock_qty`, then executes the tool so it fails against the updated DB.
+  - `api_timeout` / `timeout` (`before_execution`): returns a timeout error without executing the tool.
+  - `timeout_after_refund` (`after_commit`): executes the tool first and returns a timeout error only if the DB write returned `success: True`.
+- Self-test: `python3 -m store.faults` (runs `p05_damaged_item_faults.json`, then resets `store/store.db` to `seed=42`).
+
+### YAML Scenario Configuration (`store/scenario.yaml` & `store/config.py`)
+- `store/scenario.yaml` defines:
+  - `seed` (int, default `42`)
+  - `difficulty` (`easy` clears faults, `normal` uses task faults as defined, `hard` adds a deterministic `api_timeout` before `check_stock` if none is present and `api_timeout` is enabled)
+  - `stock_levels` (dict mapping `item_id` → non-negative integer override; default `{}`)
+  - `fault_mix` (booleans toggling `stock_out`, `timeout_after_refund`, and `api_timeout`)
+- `load_scenario_config()` validates the YAML; `apply_scenario_config(task, config)` returns a modified task copy.
+- Check: `python3 -m store.config`.
+
+### Store & Fault Replay Check (`store/replay_test.py`)
+- Runs `tasks/practice/p05_damaged_item_faults.json` across multiple trials (default `--trials 3`, minimum `2`) using `store/scenario.yaml` (override seed with `--seed N`).
+- Strips `created_at` and `sent_at`, hashes initial DB, trace, and final DB with SHA-256, and reports `world_reproducible`, `fault_reproducible`, `trace_reproducible`, `final_state_reproducible`, and `all_match`.
+- Always resets `store/store.db` back to `seed=42` when finished.
+- Check: `python3 -m store.replay_test` (or `python3 -m store.replay_test --seed 99 --trials 2`).

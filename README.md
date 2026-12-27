@@ -224,6 +224,14 @@ Sinisters/
 ├── docs/
 │   └── decisions/
 ├── store/
+│   ├── config.py
+│   ├── db.py
+│   ├── faults.py
+│   ├── order_tools.py
+│   ├── replay_test.py
+│   ├── scenario.yaml
+│   ├── schema.md
+│   └── tools.py
 ├── tasks/
 │   ├── practice/
 │   ├── success_checker.py
@@ -252,7 +260,7 @@ cd Sinisters
 
 ### 2. Install dependencies
 
-The versions in `requirements.txt` were tested with Python 3.13. Create a virtual environment and activate it:
+The versions in `requirements.txt` were tested with Python 3.13 and 3.14. Create a virtual environment and activate it:
 
 ```bash
 python -m venv .venv
