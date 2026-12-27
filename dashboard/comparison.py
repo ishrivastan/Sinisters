@@ -160,7 +160,7 @@ def show_overview(results):
     for column, agent in zip(columns, AGENTS):
         metrics = summarize(results, agent)
 
-        with column:
+        with column.container(border=True):
             st.subheader(f"{agent.title()} Agent")
 
             st.metric(
@@ -473,6 +473,72 @@ def show_tuning_comparison(before, after):
     )
 
 
+UI_STYLE = """
+<style>
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+}
+div[data-testid="stMetric"] {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+}
+div[data-testid="stMetricLabel"] p {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+}
+div[data-testid="stMetricValue"] {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0F172A;
+}
+button[data-baseweb="tab"] p {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+.sinisters-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.35rem 0 1rem 0;
+}
+.sinisters-pill {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background-color: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.sinisters-pill-warn {
+    background-color: #FEF3C7;
+    border-color: #FCD34D;
+    color: #92400E;
+}
+.sinisters-pill-ok {
+    background-color: #DCFCE7;
+    border-color: #86EFAC;
+    color: #166534;
+}
+.sinisters-pill-bad {
+    background-color: #FEE2E2;
+    border-color: #FCA5A5;
+    color: #991B1B;
+}
+.sinisters-pill-muted {
+    background-color: #F1F5F9;
+    border-color: #CBD5E1;
+    color: #334155;
+}
+</style>
+"""
+
+
 def main():
     st.set_page_config(
         page_title="Store World - Agent Evaluation",
@@ -480,12 +546,19 @@ def main():
         layout="wide"
     )
 
+    st.markdown(UI_STYLE, unsafe_allow_html=True)
     st.title("Store World")
-    st.subheader("AI Agent Evaluation Dashboard")
-
     st.caption(
-        "Simulation-Based Evaluation of "
-        "Long-Running AI Agents"
+        "AI Agent Evaluation Dashboard · Simulation-Based Evaluation of Long-Running AI Agents"
+    )
+    st.markdown(
+        '<div class="sinisters-pills">'
+        '<span class="sinisters-pill">PS04 Benchmark</span>'
+        '<span class="sinisters-pill">SQLite State Grading</span>'
+        '<span class="sinisters-pill">Simple vs. Planning</span>'
+        '<span class="sinisters-pill">Seed Replay</span>'
+        '</div>',
+        unsafe_allow_html=True,
     )
 
     try:

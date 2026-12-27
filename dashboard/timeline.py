@@ -6,6 +6,7 @@ Run from the project root:
 Pick a second run to compare two agents side by side.
 """
 
+import html
 import json
 from datetime import datetime
 from pathlib import Path
@@ -33,11 +34,15 @@ def load_run(log_path):
 
 
 def load_scores(log_dir):
-    """Return {run_id: scores} for runs made by run_all, before and after tuning."""
+    """Return {run_id: scores} for runs made by run_all, including surprise runs."""
     results = []
-    for name in ("results_before.json", "results.json"):
+    for name in ("results_before.json", "results.json", "results_surprises.json"):
         results += read_json(Path(log_dir) / name, [])
-    return {r["run"]["run_id"]: r["scores"] for r in results if r["scores"]}
+    return {
+        r["run"]["run_id"]: r["scores"]
+        for r in results
+        if r.get("scores") and isinstance(r.get("run"), dict) and "run_id" in r["run"]
+    }
 
 
 # ---------- Building the timeline ----------
@@ -85,13 +90,90 @@ def show_event(event):
         show_step(event["step"], event["seconds"])
 
 
+UI_STYLE = """
+<style>
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+}
+div[data-testid="stMetric"] {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+}
+div[data-testid="stMetricLabel"] p {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+}
+div[data-testid="stMetricValue"] {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0F172A;
+}
+button[data-baseweb="tab"] p {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+.sinisters-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.35rem 0 1rem 0;
+}
+.sinisters-pill {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background-color: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.sinisters-pill-warn {
+    background-color: #FEF3C7;
+    border-color: #FCD34D;
+    color: #92400E;
+}
+.sinisters-pill-ok {
+    background-color: #DCFCE7;
+    border-color: #86EFAC;
+    color: #166534;
+}
+.sinisters-pill-bad {
+    background-color: #FEE2E2;
+    border-color: #FCA5A5;
+    color: #991B1B;
+}
+.sinisters-pill-muted {
+    background-color: #F1F5F9;
+    border-color: #CBD5E1;
+    color: #334155;
+}
+</style>
+"""
+
+
 def show_step(step, seconds):
     with st.container(border=True):
         ok = step["result"]["success"]
-        # An icon and a word, so the meaning never depends on colour alone.
-        status = "✅ worked" if ok else "❌ failed"
-        st.markdown(f"**{step['step_number']}. `{step['tool']}`** {status}")
-        st.caption(f"+{seconds}s · {step['tokens']:,} tokens")
+        # Keep both icon and label so meaning never relies on colour alone.
+        badge_cls = "sinisters-pill-ok" if ok else "sinisters-pill-bad"
+        status_label = "✅ Worked" if ok else "❌ Failed"
+        tool_name = html.escape(str(step["tool"]))
+        st.markdown(
+            f'<div style="display:flex;justify-content:space-between;align-items:center;'
+            f'flex-wrap:wrap;gap:0.4rem;margin-bottom:0.35rem;">'
+            f'<span style="font-weight:700;font-size:0.98rem;">'
+            f'{step["step_number"]}. <code>{tool_name}</code></span>'
+            f'<span class="sinisters-pills" style="margin:0;">'
+            f'<span class="sinisters-pill {badge_cls}">{status_label}</span>'
+            f'<span class="sinisters-pill sinisters-pill-muted">+{seconds}s · {step["tokens"]:,} tokens</span>'
+            f'</span></div>',
+            unsafe_allow_html=True,
+        )
         if not ok:
             st.text(f"Error: {step['result']['error']}")
         if step["fault"]:
@@ -110,7 +192,26 @@ def show_run(log_path, scores):
     score = scores.get(first["run_id"])
 
     st.subheader(f"{first['agent'].title()} agent")
-    st.caption(f"Task {first['task_id']} · seed {first['seed']}")
+    fault_count = sum(1 for step in steps if step.get("fault"))
+    fault_cls = "sinisters-pill-warn" if fault_count else "sinisters-pill-ok"
+    fault_text = (
+        f"⚡ {fault_count} fault{'s' if fault_count != 1 else ''} injected"
+        if fault_count else "✓ No faults injected"
+    )
+    stop_reason = summary.get("stop_reason")
+    stop_pill = (
+        f'<span class="sinisters-pill sinisters-pill-muted">'
+        f'Stop: {html.escape(str(stop_reason))}</span>'
+        if stop_reason else ""
+    )
+    st.markdown(
+        f'<div class="sinisters-pills">'
+        f'<span class="sinisters-pill">{html.escape(str(first["task_id"]))}</span>'
+        f'<span class="sinisters-pill sinisters-pill-muted">seed {html.escape(str(first["seed"]))}</span>'
+        f'<span class="sinisters-pill {fault_cls}">{fault_text}</span>'
+        f'{stop_pill}</div>',
+        unsafe_allow_html=True,
+    )
     # Without a summary we only have the logged tokens, so the total is a minimum.
     logged = sum(step["tokens"] for step in steps)
     tokens = f"{summary['total_tokens']:,}" if summary else f"{logged:,}+"
@@ -128,7 +229,9 @@ def show_run(log_path, scores):
 
 def main():
     st.set_page_config(page_title="Agent timeline", page_icon="🕒", layout="wide")
+    st.markdown(UI_STYLE, unsafe_allow_html=True)
     st.title("Agent timeline")
+    st.caption("Step-by-step trace of tool calls, injected faults, and customer follow-ups")
 
     # Newest first, with the sample last so the page works without any runs.
     logs = sorted(LOG_DIR.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -145,16 +248,19 @@ def main():
         result = "not scored" if not score else "pass" if score["task_completion"] else "fail"
         return f"{steps[0]['task_id']} · {steps[0]['agent']} · {result} · {path.stem[-13:]}"
 
-    left, right = st.columns(2)
-    first = left.selectbox("Run", logs, format_func=label)
-    second = right.selectbox("Compare with", [None] + logs, format_func=label)
+    with st.container(border=True):
+        sel_left, sel_right = st.columns(2)
+        first = sel_left.selectbox("Run", logs, format_func=label)
+        second = sel_right.selectbox("Compare with", [None] + logs, format_func=label)
 
     if second is None:
-        show_run(first, scores)
-    else:
-        with left:
+        with st.container(border=True):
             show_run(first, scores)
-        with right:
+    else:
+        left, right = st.columns(2)
+        with left.container(border=True):
+            show_run(first, scores)
+        with right.container(border=True):
             show_run(second, scores)
 
 
