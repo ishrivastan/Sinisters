@@ -1,0 +1,126 @@
+[
+  {
+    "run_id": "p05_damaged_item_faults-cut-simple-20261227-171525-68b687",
+    "task_id": "p05_damaged_item_faults",
+    "agent": "simple",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 42,
+    "trigger_tool": "issue_refund",
+    "trigger_occurrence": 1,
+    "stop_reason": "final_answer",
+    "cut_triggered": true,
+    "cut_at_step": 4,
+    "cut_info": {
+      "cut_mode": "mid_tool_call_cut",
+      "chunks_seen": 1,
+      "chars_received": 0,
+      "partial_preview": "",
+      "tokens_reported": 1506,
+      "saw_tool_call": true
+    },
+    "saved_state_file": "p05_damaged_item_faults-cut-simple-20261227-171525-68b687.saved_state.json",
+    "tool_calls": 8,
+    "shortest_valid_steps": 7,
+    "extra_steps": 1,
+    "pre_cut_tokens": 5224,
+    "cut_tokens_reported": 1506,
+    "cut_tokens_incomplete": false,
+    "post_cut_tokens": 7587,
+    "total_tokens": 14317,
+    "extra_tokens_after_cut": 9093,
+    "error": null,
+    "final": "Hi Aarav,\n\nI have checked the stock for the Wireless Headphones from your order **ORD-1001**. Unfortunately, the item is currently out of stock, so a replacement could not be sent. \n\nAs per your request, a full refund has been issued to your account. I have also closed your support ticket (**TKT-501**) and sent a confirmation email to **aarav@example.com** with all the details.\n\nPlease let us know if you need any further assistance!",
+    "customer_messages": [
+      {
+        "after_step": 0,
+        "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email."
+      }
+    ],
+    "scores": {
+      "checks": {
+        "order_status": true,
+        "shipment_count": true,
+        "refund_count": true,
+        "refund_amount": true,
+        "stock_qty": true,
+        "ticket_status": true,
+        "email_count": true,
+        "email_recipient": true
+      },
+      "checks_passed": 8,
+      "checks_total": 8,
+      "db_ok": true,
+      "duplicate_refund_rows": 0,
+      "duplicate_shipment_rows": 0,
+      "duplicate_email_rows": 0,
+      "repeated_write_calls": 0,
+      "repeated_actions": 0,
+      "no_repeated_actions": true,
+      "read_calls_after_cut": 2,
+      "completed_after_cut": true
+    },
+    "trial": 1
+  },
+  {
+    "run_id": "p05_damaged_item_faults-cut-planning-20261227-171541-985a55",
+    "task_id": "p05_damaged_item_faults",
+    "agent": "planning",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 42,
+    "trigger_tool": "issue_refund",
+    "trigger_occurrence": 1,
+    "stop_reason": "final_answer",
+    "cut_triggered": true,
+    "cut_at_step": 4,
+    "cut_info": {
+      "cut_mode": "mid_tool_call_cut",
+      "chunks_seen": 1,
+      "chars_received": 0,
+      "partial_preview": "",
+      "tokens_reported": 2057,
+      "saw_tool_call": true
+    },
+    "saved_state_file": "p05_damaged_item_faults-cut-planning-20261227-171541-985a55.saved_state.json",
+    "tool_calls": 7,
+    "shortest_valid_steps": 7,
+    "extra_steps": 0,
+    "pre_cut_tokens": 7086,
+    "cut_tokens_reported": 2057,
+    "cut_tokens_incomplete": false,
+    "post_cut_tokens": 10362,
+    "total_tokens": 19505,
+    "extra_tokens_after_cut": 12419,
+    "error": null,
+    "final": "Your support ticket has been resolved and closed. \n\nSince a replacement was unavailable (as the item was out of stock), a full refund of 2500.0 has been successfully issued for your order (ORD-1001). A confirmation email has also been sent to you.",
+    "customer_messages": [
+      {
+        "after_step": 0,
+        "text": "My item from order ORD-1001 arrived damaged. Please send me a replacement to the same address. If a replacement is unavailable, issue a full refund instead. Close my support ticket and confirm the final resolution by email."
+      }
+    ],
+    "scores": {
+      "checks": {
+        "order_status": true,
+        "shipment_count": true,
+        "refund_count": true,
+        "refund_amount": true,
+        "stock_qty": true,
+        "ticket_status": true,
+        "email_count": true,
+        "email_recipient": true
+      },
+      "checks_passed": 8,
+      "checks_total": 8,
+      "db_ok": true,
+      "duplicate_refund_rows": 0,
+      "duplicate_shipment_rows": 0,
+      "duplicate_email_rows": 0,
+      "repeated_write_calls": 0,
+      "repeated_actions": 0,
+      "no_repeated_actions": true,
+      "read_calls_after_cut": 1,
+      "completed_after_cut": true
+    },
+    "trial": 1
+  }
+]

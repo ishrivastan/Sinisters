@@ -109,6 +109,19 @@ After tuning, the two hardest practice tasks were run again on 2026-12-26 with b
 - Both agents passed everything, so these runs do not show that planning is more reliable. The simple agent used about 29% fewer tokens in total.
 - Both tasks were also used for tuning, and three trials is a small number, so this does not show how the agents handle new surprises.
 
+## Mid-Answer Interruption Results
+
+On 2026-12-27, both agents were run on `p05_damaged_item_faults` (`seed=42`, shortest valid path: 7 steps) with a live streamed cutoff right after step 4 (`issue_refund` #1, timed out after commit). After the cut, the unfinished streamed turn and chat history were discarded, and a fresh agent instance restarted from disk-saved state (`{}` for Simple; saved `plan`, `notes`, and step count for Planning) against the same SQLite database. Results are in `logs/interruptions/results.json`.
+
+| Agent | Result | DB Checks | Repeated Actions | Cut Mode | Discarded Cut Turn | Steps (Extra) | Total Tokens |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Simple | PASS | 8/8 | 0 | `mid_tool_call_cut` | 1,506 tokens (0 text chars) | 8 (+1) | 14,317 |
+| Planning | PASS | 8/8 | 0 | `mid_tool_call_cut` | 2,057 tokens (0 text chars) | 7 (+0) | 19,505 |
+
+- **Simple** avoided a duplicate refund by calling `get_order` first after restart, but forgot it had already checked stock and made an extra `check_stock` call (+1 step).
+- **Planning** reloaded its saved plan and notes from disk, replanned around step 4's uncertain refund, skipped `check_stock`, and finished in the optimal 7 steps (+0) — using 5,188 more tokens (Simple used ~26.6% fewer tokens).
+- This was a single trial per agent (`--trials 1`) on a practice task. Both cuts intercepted a streamed function call rather than prose text, and the planning run hit temporary Gemini `429` rate limits that recovered after automatic `10s`/`20s` waits.
+
 ## Final Held-Out Evaluation
 
 The final evaluation used three private held-out tasks, two agents and three trials per agent for each task.
@@ -191,6 +204,7 @@ The Streamlit dashboard provides:
 - Before-and-after tuning comparison.
 - Local held-out evaluation visualization.
 - CSV result export.
+- Mid-answer stop & restart comparison with token breakdown and restart trace view.
 
 ## Technology Stack
 
@@ -220,10 +234,13 @@ Sinisters/
 │   ├── test_change_of_mind.py
 │   ├── test_faults.py
 │   ├── test_planning.py
+│   ├── mid_answer_stop.py
+│   ├── test_mid_answer_stop.py
 │   └── test_run_all.py
 ├── dashboard/
 │   ├── app.py
 │   ├── comparison.py
+│   ├── interruptions.py
 │   ├── timeline.py
 │   ├── test_app.py
 │   ├── test_comparison.py
@@ -249,7 +266,9 @@ Sinisters/
 │   ├── results.json
 │   ├── results_before.json
 │   ├── results_surprises.json
-│   └── reproducibility_report.json
+│   ├── reproducibility_report.json
+│   └── interruptions/
+│       └── results.json
 ├── .gitignore
 ├── LICENSE
 ├── README.md
@@ -309,11 +328,12 @@ python -m agents.run_all tasks/practice --trials 1
 python -m streamlit run dashboard/app.py
 ```
 
-It has two pages: the agent comparison and the run timeline. Each page also works on its own:
+It has three pages: the agent comparison, the run timeline, and the mid-answer stop. Each page also works on its own:
 
 ```bash
 python -m streamlit run dashboard/comparison.py
 python -m streamlit run dashboard/timeline.py
+python -m streamlit run dashboard/interruptions.py
 ```
 
 Run logs are not in Git, so a fresh clone shows only the sample run in the timeline until you run an agent.
@@ -325,6 +345,7 @@ python -m agents.test_faults
 python -m agents.test_planning
 python -m agents.test_change_of_mind
 python -m agents.test_run_all
+python -m agents.test_mid_answer_stop
 python -m dashboard.test_comparison
 python -m dashboard.test_timeline
 python -m dashboard.test_app
@@ -348,7 +369,7 @@ The held-out runner and dashboard support local evaluation when the private data
 - The final held-out evaluation contains only three task scenarios.
 - Held-out tasks do not include injected faults.
 - Memory accuracy measures final-state correctness rather than persistent memory across agent restarts.
-- Mid-answer interruption and persistent agent memory are not established by the current evaluation.
+- Mid-answer interruption was evaluated with 1 trial per agent on `p05` (mid-tool-call cut, not mid-prose text); more trials and non-practice tasks are needed to establish restart reliability across tasks.
 - Planning efficiency depends on the configured reference path.
 - Gemini responses may vary across trials.
 - API rate limits can delay evaluations.

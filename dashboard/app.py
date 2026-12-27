@@ -12,6 +12,7 @@ import streamlit as st
 PAGES = [
     st.Page("comparison.py", title="Agent comparison", icon="📊", default=True),
     st.Page("timeline.py", title="Run timeline", icon="🕒"),
+    st.Page("interruptions.py", title="Mid-answer stop", icon="⚡"),
 ]
 
 st.navigation(PAGES).run()

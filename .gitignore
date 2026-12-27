@@ -234,3 +234,8 @@ tasks/held_out/
 logs/*.summary.json
 logs/results.json
 logs/results.tmp
+
+# Mid-answer interruption raw run logs (keep aggregate results.json)
+logs/interruptions/*.jsonl
+logs/interruptions/*.summary.json
+logs/interruptions/*.saved_state.json
